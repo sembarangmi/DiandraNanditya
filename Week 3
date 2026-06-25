@@ -1,0 +1,181 @@
+# Laporan Praktikum Jaringan Komputer Modul 3
+
+## Basic HTTP GET/Response Interaction
+
+Ketika sebuah halaman web diakses menggunakan protokol HTTP, browser akan mengirimkan **HTTP GET Request** ke server. Selanjutnya server membalas dengan **HTTP Response** yang berisi halaman web (HTML). Seluruh proses tersebut dapat diamati melalui aplikasi Wireshark.
+
+Langkah-langkah pengamatan:
+
+1. Jalankan aplikasi **Wireshark**.
+
+2. Buka browser kemudian akses alamat berikut menggunakan protokol **http**:
+
+   `http://gaia.cs.umass.edu/wireshark-labs/HTTP-wireshark-file1.html`
+
+   Pastikan alamat menggunakan **http**, bukan **https**. Tampilan halaman akan seperti berikut.
+
+   ![web 3.2](../assets/image/week%203/web-3.2.png)
+
+3. Setelah halaman berhasil dimuat, kembali ke Wireshark lalu hentikan proses capture dengan menekan tombol **Stop Capture** (ikon kotak merah). Pada kolom filter, ketik **http**.
+
+4. Pilih paket HTTP seperti pada gambar berikut.
+
+   ![ws 3.2](../assets/image/week%203/ws-3.2.png)
+
+   Periksa bagian paling bawah detail paket. Jika isi teks yang ditampilkan sama dengan isi halaman web yang dibuka sebelumnya, maka proses request dan response telah berhasil diamati.
+
+---
+
+## HTTP Conditional GET/Response Interaction
+
+Pada mekanisme **HTTP Conditional GET**, browser tidak selalu mengunduh ulang isi halaman. Browser akan memeriksa apakah file di server mengalami perubahan. Jika tidak ada perubahan, browser memanfaatkan data yang tersimpan di cache. Aktivitas ini juga dapat dilihat menggunakan Wireshark.
+
+> **Catatan:** Sebelum memulai percobaan, kosongkan cache browser terlebih dahulu.
+
+Langkah-langkah:
+
+1. Jalankan **Wireshark**.
+
+2. Akses alamat berikut menggunakan browser dengan protokol **http**:
+
+   `http://gaia.cs.umass.edu/wireshark-labs/HTTP-wireshark-file2.html`
+
+   Tampilan halaman akan terlihat seperti berikut.
+
+   ![web 3.2.1](../assets/image/week%203/web-3.2.1.png)
+
+3. Hentikan proses capture pada Wireshark, kemudian masukkan filter **http**.
+
+4. Pilih paket HTTP seperti pada gambar berikut.
+
+   ![ws 3.2](../assets/image/week%203/ws-3.2.1.png)
+
+   Cocokkan isi teks pada bagian yang diberi tanda kotak oranye dengan isi halaman web. Jika sama, maka proses berhasil.
+
+5. Amati pula proses berikut.
+
+   ![ws 3.2](../assets/image/week%203/frament-3.2.1.png)
+
+### Penjelasan
+
+Bagian yang diberi kotak oranye menunjukkan proses **TCP Reassembly**. Halaman *HTTP-wireshark-file2.html* dikirim dalam beberapa segmen TCP karena ukuran data melebihi batas maksimum transmisi. Setelah seluruh segmen diterima, Wireshark menyusunnya kembali sehingga file dapat ditampilkan secara lengkap pada sisi penerima.
+
+---
+
+## Retrieving Long Documents
+
+Ketika file HTML yang diunduh memiliki ukuran cukup besar, server akan membaginya menjadi beberapa segmen TCP sebelum dikirim. Setelah semua segmen diterima, data akan digabungkan kembali (reassembly). Proses tersebut dapat diamati melalui Wireshark.
+
+Langkah-langkah:
+
+1. Jalankan **Wireshark**.
+
+2. Akses halaman berikut menggunakan browser:
+
+   `http://gaia.cs.umass.edu/wireshark-labs/HTTP-wireshark-file3.html`
+
+   Tampilan halaman seperti gambar berikut.
+
+   ![web 3.2.1](../assets/image/week%203/web-3.3.png)
+
+3. Hentikan proses capture, kemudian gunakan filter **http**.
+
+4. Buka paket HTTP yang sesuai.
+
+   ![ws 3.2](../assets/image/week%203/ws-3.3.png)
+
+   Pastikan isi halaman pada paket sama dengan halaman yang tampil di browser.
+
+5. Selanjutnya ubah filter menjadi **tcp**, lalu perhatikan kumpulan paket berikut.
+
+   ![web 3.3](../assets/image/week%203/rincian3.3%20.png)
+
+### Penjelasan
+
+1. Paket yang diberi tanda merah merupakan **HTTP GET Request** dari klien menuju server. Arah panah (→) menunjukkan paket dikirim keluar dari komputer klien.
+2. Paket yang diberi tanda oranye merupakan respons awal dari server yang menunjukkan koneksi telah diterima dan server siap mengirimkan data.
+3. Paket bertanda ungu memperlihatkan proses **TCP Segmentation**, yaitu pemecahan file menjadi beberapa bagian. Keterangan **[TCP PDU reassembled]** menunjukkan bahwa paket tersebut merupakan salah satu bagian dari data yang lebih besar.
+4. Paket bertanda hitam menunjukkan proses **reassembly**, yaitu seluruh segmen berhasil diterima dan digabungkan kembali sehingga data dapat dibaca secara utuh oleh klien.
+
+---
+
+## HTML Documents dengan Embedded Objects
+
+Apabila suatu halaman HTML memuat objek tambahan seperti gambar, browser akan mengirimkan beberapa **HTTP GET Request** untuk mengambil setiap objek tersebut. Permintaan tidak selalu menuju server yang sama sehingga dapat menghasilkan beberapa request berbeda yang dapat diamati melalui Wireshark.
+
+Langkah-langkah:
+
+1. Jalankan **Wireshark**.
+
+2. Akses halaman berikut menggunakan browser:
+
+   `http://gaia.cs.umass.edu/wireshark-labs/HTTP-wireshark-file4.html`
+
+   Tampilan halaman seperti berikut.
+
+   ![web 3.4](../assets/image/week%203/web3.4.png)
+
+3. Lakukan **Inspect Element** pada browser untuk melihat sumber gambar yang digunakan.
+
+   ![web 3.4 inspect](../assets/image/week%203/web-3.4inspect.png)
+
+   Terlihat bahwa gambar berasal dari lokasi atau server yang berbeda.
+
+4. Hentikan proses capture di Wireshark, lalu gunakan filter **http**.
+
+5. Pilih paket HTTP seperti pada gambar berikut.
+
+   ![ws 3.4](../assets/image/week%203/ws-3.4.png)
+
+### Penjelasan
+
+Terlihat beberapa paket HTTP yang berisi file dengan format **PNG** dan **JPG** selain file HTML. Hal tersebut menunjukkan bahwa browser mengirimkan request tambahan untuk mengambil objek-objek yang terdapat pada halaman web. Dengan demikian, seluruh konten halaman berhasil dimuat, baik berupa teks maupun gambar.
+
+---
+
+## HTTP Authentication
+
+Pada **HTTP Authentication**, informasi login dikirim dalam bentuk **plaintext**, sehingga username dan password dapat dibaca secara langsung menggunakan Wireshark. Hal ini menunjukkan bahwa HTTP tidak menyediakan mekanisme enkripsi terhadap data autentikasi.
+
+Langkah-langkah:
+
+1. Jalankan **Wireshark**.
+
+2. Akses alamat berikut menggunakan browser:
+
+   `http://gaia.cs.umass.edu/wireshark-labs/protected_pages/HTTP-wireshark-file5.html`
+
+   Tampilan halaman login seperti berikut.
+
+   ![masuk 3.5](../assets/image/week%203/masuk-3.5.png)
+
+3. Masukkan data berikut:
+
+   * Username : **wireshark-students**
+   * Password : **network**
+
+   ![web 3.5](../assets/image/week%203/web-3.5.png)
+
+4. Setelah berhasil masuk, hentikan proses capture kemudian gunakan filter **http**.
+
+5. Pilih paket HTTP yang berkaitan dengan proses autentikasi.
+
+   ![ws 3.5](../assets/image/week%203/ws-3.5.png)
+
+6. Perhatikan isi paket berikut.
+
+   ![isi ws 3.5](../assets/image/week%203/isiws-3.5.png)
+
+### Penjelasan
+
+Pada detail paket terlihat bahwa **username** dan **password** dikirim tanpa proses enkripsi sehingga masih dapat dibaca dalam bentuk teks biasa (plaintext). Kondisi ini menunjukkan bahwa HTTP kurang aman digunakan untuk proses autentikasi karena data sensitif dapat dengan mudah disadap apabila tidak menggunakan protokol HTTPS.
+
+---
+
+# Kesimpulan
+
+Berdasarkan praktikum yang dilakukan, dapat dipahami bahwa browser selalu mengirimkan **HTTP GET Request** ketika mengakses suatu halaman web dan server akan memberikan **HTTP Response** sebagai balasan. Pada mekanisme **Conditional GET**, browser memanfaatkan cache sehingga hanya mengambil data baru apabila terjadi perubahan pada server.
+
+Untuk dokumen yang berukuran besar, data dikirim dalam beberapa segmen TCP dan kemudian disusun kembali melalui proses **TCP Reassembly**. Selain itu, halaman web yang memiliki **embedded objects** akan menghasilkan beberapa request tambahan untuk mengambil file seperti gambar maupun objek lainnya.
+
+Pada pengujian **HTTP Authentication**, terlihat bahwa username dan password masih dikirim dalam bentuk **plaintext**. Hal ini membuktikan bahwa HTTP tidak menyediakan enkripsi sehingga kurang aman untuk pertukaran informasi sensitif. Secara keseluruhan, praktikum ini memberikan pemahaman mengenai mekanisme komunikasi HTTP, proses pengiriman data melalui TCP, serta alasan mengapa penggunaan HTTPS lebih direkomendasikan dibandingkan HTTP.
